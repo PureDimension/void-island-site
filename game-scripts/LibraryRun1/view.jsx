@@ -515,7 +515,10 @@ function StoryView({ gameState, onAction, music }) {
           <div className="story-index">{String(pageIndex + 1).padStart(2, "0")}</div>
           <div className="story-body">
             {page.paragraphs.slice(0, entryFx ? 0 : revealedCount).map((paragraph, index) => (
-              <p key={`${pageIndex}-${index}`} className="story-paragraph fade-in">
+              <p
+                key={`${pageIndex}-${index}`}
+                className={`story-paragraph fade-in ${page.paragraphTones?.[index] === "red" ? "tone-red" : ""}`.trim()}
+              >
                 {paragraph}
               </p>
             ))}
@@ -3170,6 +3173,12 @@ function StyleBlock() {
 
       .story-page.tone-red .story-paragraph {
         color: rgba(255, 122, 122, 0.96);
+        text-shadow: 0 0 18px rgba(255, 72, 72, 0.2);
+      }
+
+      .story-paragraph.tone-red {
+        color: rgba(255, 122, 122, 0.96);
+        font-weight: 700;
         text-shadow: 0 0 18px rgba(255, 72, 72, 0.2);
       }
 
