@@ -38,11 +38,7 @@ rm -f .aether_cache_*
 npm cache clean --force
 
 log "Step 3: Updating commit-log..."
-BLOG_DIR="blog"
-if [ -d "$BLOG_DIR" ]; then
-    find "$BLOG_DIR" -type f -name "*.md" > commit-log.txt
-    python3 ./update-commit-log.py || log "[WARN] Python script failed"
-fi
+bash ./commit-log-generate.sh
 
 log "Step 4: Fresh install of dependencies (This may take a while)..."
 npm install

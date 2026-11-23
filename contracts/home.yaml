@@ -1,0 +1,150 @@
+paths:
+  getHome:
+    get:
+      operationId: getHome
+      parameters: []
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/schemas/Home"
+        "400":
+          description: 请求参数无效
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/schemas/Error
+        "404":
+          description: 资源不存在
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/schemas/Error
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/schemas/Error
+      description: 主页配置及最多五条最近更新摘要。文档入口由配置决定，点击后请求文章详情。
+schemas:
+  Home:
+    type: object
+    additionalProperties: false
+    required:
+      - mainSections
+      - subProjects
+      - headline
+      - selfIntroduce
+      - recentPosts
+    properties:
+      mainSections:
+        type: array
+        items:
+          $ref: ./blog.yaml#/schemas/SectionSummary
+      subProjects:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - title
+            - color
+            - description
+            - ID
+          properties:
+            title:
+              type: string
+            color:
+              type: string
+            description:
+              type: string
+            ID:
+              type: string
+      headline:
+        type: object
+        additionalProperties: false
+        required:
+          - description
+        properties:
+          description:
+            type: string
+      selfIntroduce:
+        type: object
+        additionalProperties: false
+        required:
+          - description
+          - author
+          - avatarUrl
+          - documentSection
+          - documentsTitle
+          - documents
+          - socialLinks
+          - friendLinks
+        properties:
+          description:
+            type: string
+          author:
+            type: string
+          avatarUrl:
+            type: string
+          documentSection:
+            type: string
+          documentsTitle:
+            type: string
+          documents:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required:
+                - label
+                - slug
+                - highlighted
+              properties:
+                label:
+                  type: string
+                slug:
+                  type: string
+                highlighted:
+                  type: boolean
+          socialLinks:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required:
+                - label
+                - href
+                - icon
+              properties:
+                label:
+                  type: string
+                href:
+                  type: string
+                icon:
+                  type: string
+          friendLinks:
+            type: object
+            additionalProperties: false
+            required:
+              - label
+              - slug
+              - contentVariant
+              - count
+            properties:
+              label:
+                type: string
+              slug:
+                type: string
+              contentVariant:
+                type: string
+              count:
+                type: integer
+                minimum: 0
+      recentPosts:
+        type: array
+        items:
+          $ref: ./blog.yaml#/schemas/PostSummary

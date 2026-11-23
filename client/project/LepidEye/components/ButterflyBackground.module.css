@@ -1,0 +1,22 @@
+.layer { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.flight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  offset-anchor: center;
+  offset-rotate: auto 90deg;
+  animation: fly var(--duration, 6s) linear var(--delay, 0s) infinite;
+}
+.sprite {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: breathe 2.1s ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes fly { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes breathe { 0%, 100% { opacity: .84; } 50% { opacity: .98; } }
+@media (prefers-reduced-motion: reduce) {
+  .layer { display: none; }
+  .flight, .sprite { animation: none; }
+}

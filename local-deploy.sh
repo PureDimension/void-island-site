@@ -19,20 +19,8 @@ if [ -f /etc/environment ]; then
     echo "[INFO] Loaded /etc/environment"
 fi
 
-# 3️⃣ 生成全量 commit-log.txt
-BLOG_DIR="blog"
-echo "[INFO] Scanning blog directory for all markdown files..."
-> commit-log.txt || { echo "[ERROR] Failed to clear commit-log.txt"; exit 1; }
-
-find "$BLOG_DIR" -type f -name "*.md" | while read -r file; do
-    echo "$file" >> commit-log.txt || { echo "[ERROR] Failed to write $file to commit-log.txt"; exit 1; }
-done
-
-echo "[INFO] commit-log.txt has been updated with all blog files."
-
-# 4️⃣ 运行更新脚本
-echo "[INFO] Running update-commit-log.py..."
-python3 ./update-commit-log.py || { echo "[ERROR] update-commit-log.py failed"; exit 1; }
+# Generate article modification metadata
+bash ./commit-log-generate.sh
 
 # 5️⃣ 安装依赖（必要时）
 echo "[INFO] Checking dependencies..."

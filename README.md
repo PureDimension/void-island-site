@@ -135,3 +135,8 @@ npm start
 
 > "你可以带走空岛的火种去点亮任何地方，只需记得它曾在这里燃烧过。"
 > "You may take the sparks of Void-Island to light any fire, as long as you remember where they first burned."
+## 主页与博客接口
+
+目录、接口及根目录文件用途见 [内容架构](docs/content-architecture.md)。
+接口契约位于 `contracts/openapi.yaml`，修改后运行 `npm run api:generate` 和 `npm run api:check`。
+博客加密工具使用 `node scripts/encrypt-blog.js`。

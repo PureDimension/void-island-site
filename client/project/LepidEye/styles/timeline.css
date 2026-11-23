@@ -1,0 +1,345 @@
+.timeline-scroll,
+.plan-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.timeline-scroll::-webkit-scrollbar,
+.plan-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.timeline-scroll::-webkit-scrollbar-thumb,
+.plan-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+.timeline-header,
+.timeline-grid {
+  display: grid;
+  width: max-content;
+}
+
+.timeline-grid {
+  position: relative;
+}
+
+.timeline-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: linear-gradient(180deg, var(--panel-strong), color-mix(in srgb, var(--panel-strong) 82%, transparent 18%));
+  backdrop-filter: blur(12px);
+}
+
+.timeline-head-side,
+.timeline-hour {
+  position: sticky;
+  left: 0;
+  z-index: 12;
+  background: var(--panel-strong);
+}
+
+.timeline-head-side,
+.timeline-day-head,
+.plan-side-head,
+.plan-day-head {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.plan-side-head,
+.plan-day-head {
+  height: 56px;
+  align-items: flex-end;
+  padding-bottom: 12px;
+}
+
+.timeline-head-side {
+  z-index: 10;
+}
+
+.timeline-day-head.today,
+.plan-day-head.today {
+  color: #badeff;
+  background: rgba(186, 222, 255, 0.08);
+}
+
+.timeline-hour {
+  height: var(--timeline-row-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.timeline-cell {
+  position: relative;
+  height: var(--timeline-row-height);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--future);
+}
+
+.timeline-cell.past {
+  background: var(--past);
+}
+
+.timeline-cell.today {
+  background: rgba(163, 211, 255, 0.16);
+}
+
+.timeline-cell.current {
+  background: rgba(163, 211, 255, 0.26);
+}
+
+.timeline-cell.current::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(186, 222, 255, 0.32), transparent 72%);
+  animation: currentTimePulse 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes currentTimePulse {
+  0%,
+  100% {
+    opacity: 0.38;
+    filter: brightness(1);
+  }
+
+  50% {
+    opacity: 0.9;
+    filter: brightness(1.12);
+  }
+}
+
+.timeline-task {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  padding: 2px 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  overflow: hidden;
+  color: var(--text);
+  background: color-mix(in srgb, var(--event-color) 82%, white 18%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.82),
+    0 0 12px rgba(0, 0, 0, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 6px 16px rgba(0, 0, 0, 0.12);
+  opacity: var(--event-opacity, 0.88);
+  transform-origin: center;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.timeline-overlap-marker {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.04)),
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.28) 0px,
+      rgba(255, 255, 255, 0.28) 8px,
+      rgba(20, 28, 42, 0.12) 8px,
+      rgba(20, 28, 42, 0.12) 16px
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 0 10px rgba(186, 222, 255, 0.12);
+  opacity: 0.7;
+  z-index: 5;
+}
+
+.timeline-overlap-marker.strong {
+  opacity: 0.92;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.26),
+    0 0 14px rgba(255, 170, 170, 0.18);
+}
+
+.timeline-event-layer {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  z-index: 4;
+  overflow: hidden;
+}
+
+.timeline-day-overlay {
+  position: absolute;
+  top: 0;
+  width: var(--timeline-day-width);
+  height: 100%;
+  pointer-events: none;
+}
+
+.timeline-day-overlay .timeline-task,
+.timeline-day-overlay .timeline-repeat-fill,
+.timeline-day-overlay .timeline-overlap-marker {
+  pointer-events: auto;
+}
+
+.timeline-task.nested {
+  left: 12px;
+  right: 12px;
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 10px 22px rgba(0, 0, 0, 0.18),
+    0 0 18px rgba(186, 222, 255, 0.12);
+}
+
+.timeline-task-text {
+  display: block;
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  transform-origin: center;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.light .timeline-cell.today {
+  background: rgba(125, 177, 255, 0.22);
+}
+
+.light .timeline-cell.current {
+  background: rgba(125, 177, 255, 0.34);
+}
+
+.light .timeline-cell.current::after {
+  background: radial-gradient(circle at center, rgba(97, 163, 255, 0.34), transparent 68%);
+  opacity: 0.88;
+}
+
+.timeline-task.focus {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.timeline-task.mix {
+  border-color: rgba(186, 222, 255, 0.34);
+}
+
+.timeline-repeat-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: color-mix(in srgb, var(--event-color) 72%, transparent 28%);
+  opacity: var(--event-opacity, 0.45);
+  pointer-events: auto;
+  transition: box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.timeline-repeat-label {
+  position: absolute;
+  inset: 4px 6px auto 6px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text);
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.82),
+    0 0 10px rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.light .timeline-task {
+  color: #0f2033;
+  border-color: rgba(70, 96, 142, 0.24);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 4px 12px rgba(53, 73, 108, 0.12);
+  filter: saturate(1.08) brightness(0.98);
+}
+
+.light .timeline-overlap-marker {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08)),
+    repeating-linear-gradient(
+      135deg,
+      rgba(96, 132, 189, 0.22) 0px,
+      rgba(96, 132, 189, 0.22) 8px,
+      rgba(255, 255, 255, 0.08) 8px,
+      rgba(255, 255, 255, 0.08) 16px
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(70, 96, 142, 0.14),
+    0 0 10px rgba(125, 177, 255, 0.14);
+}
+
+.light .timeline-repeat-fill {
+  box-shadow: inset 0 0 0 1px rgba(70, 96, 142, 0.14);
+}
+
+.light .timeline-task.nested {
+  border-color: rgba(70, 96, 142, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 8px 18px rgba(57, 78, 117, 0.14),
+    0 0 16px rgba(125, 177, 255, 0.12);
+}
+
+.light .timeline-repeat-label {
+  color: #102033;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.timeline-task:hover {
+  transform: scale(1.03);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 10px 24px rgba(0, 0, 0, 0.22),
+    0 0 16px rgba(186, 222, 255, 0.16);
+  filter: brightness(1.06);
+}
+
+.timeline-repeat-fill:hover {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+  filter: brightness(1.12);
+}
+
+.light .timeline-task:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    0 8px 18px rgba(57, 78, 117, 0.16),
+    0 0 12px rgba(125, 177, 255, 0.16);
+  filter: saturate(1.1) brightness(0.96);
+}
+
+.light .timeline-repeat-fill:hover {
+  box-shadow:
+    inset 0 0 0 1px rgba(70, 96, 142, 0.24),
+    0 0 12px rgba(125, 177, 255, 0.16);
+  filter: brightness(1.06);
+}

@@ -1,9 +1,7 @@
-import { getPostsBySection } from "@/lib/posts";
-import MainSectionPage from "./MainSectionPage";
+import { PageLoading as Loading } from "@/client/shared/components/PageTransition";
+import { Suspense } from "react";
+import BlogPage from "@/client/blog/BlogPage";
 
-export default async function BlogPage({ params }) {
-	const { section } = params;
-	const posts = getPostsBySection(section);
-
-	return <MainSectionPage posts={posts} section_name={section} />;
+export default function Page() {
+  return <Suspense fallback={<Loading />}><BlogPage /></Suspense>;
 }

@@ -1,0 +1,138 @@
+.stats-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.pie-block,
+.stat-list,
+.ai-placeholder {
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  border-radius: 18px;
+}
+
+.pie-block {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+}
+
+.pie-tilt {
+  position: relative;
+  width: 248px;
+  height: 220px;
+  justify-self: center;
+}
+
+.pie-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pie-floor-shadow {
+  fill: rgba(0, 0, 0, 0.2);
+  filter: blur(12px);
+}
+
+.light .pie-floor-shadow {
+  fill: rgba(75, 95, 135, 0.16);
+}
+
+.pie-side-wall {
+  filter: saturate(0.94) brightness(0.92);
+}
+
+.pie-inner-wall {
+  opacity: 0.92;
+}
+
+.pie-top-segment {
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 1;
+}
+
+.light .pie-top-segment {
+  stroke: rgba(255, 255, 255, 0.28);
+}
+
+.pie-top-sheen {
+  opacity: 0.58;
+  mix-blend-mode: screen;
+}
+
+.pie-core-disc {
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.16));
+}
+
+.light .pie-core-disc {
+  filter: drop-shadow(0 8px 16px rgba(75, 95, 135, 0.12));
+}
+
+.pie-core-label {
+  fill: var(--text);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.pie-list {
+  display: grid;
+  gap: 10px;
+}
+
+.pie-item,
+.stat-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.pie-item strong,
+.stat-card strong {
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.pie-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.22);
+}
+
+.stat-list {
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.stat-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ai-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-placeholder {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  color: var(--muted);
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+}

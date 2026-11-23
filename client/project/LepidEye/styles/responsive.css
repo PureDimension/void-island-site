@@ -1,0 +1,121 @@
+@media (max-width: 960px) {
+  .grid-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-panel,
+  .bottom-row {
+    grid-column: auto;
+  }
+
+  .bottom-row,
+  .stats-content {
+    grid-template-columns: 1fr;
+  }
+
+  .pie-block {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-actions-card {
+    grid-template-columns: 1fr;
+  }
+
+  .dialog-form {
+    grid-template-columns: 1fr;
+  }
+
+  .selector-toolbar,
+  .selector-add-filter,
+  .selector-group-head,
+  .selector-record-head,
+  .selector-record-meta {
+    display: grid;
+  }
+
+  .selector-group-check {
+    padding-left: 8px;
+  }
+
+  .selector-filter-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-body {
+    width: min(100%, calc(100% - 16px));
+    padding-top: 78px;
+    padding-bottom: 20px;
+  }
+
+  .panel {
+    border-radius: 20px;
+  }
+
+  .doc-title {
+    font-size: 30px;
+  }
+
+  .doc-panel,
+  .timeline-panel,
+  .plan-panel,
+  .stats-panel,
+  .ai-panel {
+    padding: 16px;
+  }
+
+  .access-banner {
+    padding-top: 18px;
+  }
+
+  .viewer-badge {
+    max-width: calc(100% - 64px);
+  }
+
+  .lepid-eye-dialog {
+    padding: 18px 16px 16px;
+    border-radius: 24px;
+  }
+
+  .dialog-head h3 {
+    font-size: 24px;
+  }
+
+  .dialog-actions {
+    flex-direction: column-reverse;
+  }
+
+  .plan-node-section-head,
+  .plan-node-card-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .plan-node-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dialog-btn {
+    width: 100%;
+  }
+
+  .pie-tilt {
+    width: min(248px, 100%);
+    height: auto;
+  }
+
+  .panel-head {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .panel-controls {
+    justify-content: flex-start;
+  }
+
+  .timeline-scroll {
+    margin: 0 -4px;
+    padding: 0 4px 4px;
+  }
+}

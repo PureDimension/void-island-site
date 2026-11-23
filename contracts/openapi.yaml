@@ -1,0 +1,35 @@
+openapi: 3.1.0
+info:
+  title: Void Island API
+  version: 1.0.0
+paths:
+  /api/v1/auth/session:
+    $ref: ./auth.yaml#/paths/session
+  /api/v1/home:
+    $ref: ./home.yaml#/paths/getHome
+  /api/v1/blog/sections:
+    $ref: ./blog.yaml#/paths/getSections
+  /api/v1/blog/posts:
+    $ref: ./blog.yaml#/paths/listPosts
+  /api/v1/blog/posts/{section}/{slug}:
+    $ref: ./blog.yaml#/paths/getPost
+  /api/v1/projects/celis/overview:
+    $ref: ./celis.yaml#/paths/getCelisOverview
+components:
+  schemas:
+    Home:
+      $ref: ./home.yaml#/schemas/Home
+    SectionSummary:
+      $ref: ./blog.yaml#/schemas/SectionSummary
+    Section:
+      $ref: ./blog.yaml#/schemas/Section
+    PostSummary:
+      $ref: ./blog.yaml#/schemas/PostSummary
+    PostDetail:
+      $ref: ./blog.yaml#/schemas/PostDetail
+    PostPage:
+      $ref: ./blog.yaml#/schemas/PostPage
+    CelisOverview:
+      $ref: ./celis.yaml#/schemas/CelisOverview
+    Error:
+      $ref: ./common.yaml#/schemas/Error

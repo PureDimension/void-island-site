@@ -1,6 +1,7 @@
-import MainProjectPage from "./MainProjectPage";
+import MainProjectPage from "@/client/project/LepidEye/LepidEyePage";
 import { getProjectByID } from "@/lib/projects";
-import { getLepidEyeBootstrap, resolveLepidEyeAccess } from "@/lib/server/lepidEye";
+import { getLepidEyeBootstrap } from "@/server/lepidEye/repository";
+import { resolveLepidEyeAccess } from "@/server/lepidEye/access";
 
 export default async function LepidEyePage({ searchParams }) {
   const projects = getProjectByID("LepidEye") || [];

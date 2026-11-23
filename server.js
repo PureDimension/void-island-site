@@ -4,7 +4,7 @@ const next = require("next");
 const { Server } = require("socket.io");
 const express = require("express");
 const socketHandler = require("./server/state/socketHandler");
-const { initLepidEyeDatabase } = require("./server/lepidEye/store");
+const { initLepidEyeDatabase } = require("./server/lepidEye/migrations");
 
 const dev = process.env.NODE_ENV !== "production";
 const app = next({ dev });

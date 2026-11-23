@@ -50,3 +50,8 @@ database.db
 database.db-shm
 database.db-wal
 database.db.localbak-*
+
+.idea/
+
+# Generated article metadata
+/data/

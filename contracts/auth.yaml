@@ -1,0 +1,70 @@
+paths:
+  session:
+    post:
+      operationId: login
+      description: 用账号和密码建立当前浏览器会话。账号是字符串，永久账号沿用已有格式。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [account, password]
+              properties:
+                account: { type: string, minLength: 1 }
+                password: { type: string, format: password, minLength: 1 }
+      responses:
+        "200":
+          description: 设置 HttpOnly 会话 Cookie。响应体只包含用户身份。
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [user]
+                properties:
+                  user: { $ref: "#/schemas/Identity" }
+        "400":
+          description: 请求格式有误
+          content: { application/json: { schema: { $ref: "./common.yaml#/schemas/Error" } } }
+        "401":
+          description: 账号凭据无效或账号不可用
+          content: { application/json: { schema: { $ref: "./common.yaml#/schemas/Error" } } }
+        "429":
+          description: 尝试过于频繁
+          content: { application/json: { schema: { $ref: "./common.yaml#/schemas/Error" } } }
+    get:
+      operationId: getCurrentSession
+      description: 读取当前浏览器 Cookie 对应的身份。只读，不续期。响应禁止缓存。
+      responses:
+        "200":
+          description: 有效身份；如果匿名、会话已结束或账号已失效则返回 user 为 null。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [user]
+                properties:
+                  user:
+                    oneOf:
+                      - $ref: "#/schemas/Identity"
+                      - type: "null"
+    delete:
+      operationId: logout
+      description: 撤销当前会话并清除 Cookie，重复调用结果相同。
+      responses:
+        "204":
+          description: 已退出，无响应体
+schemas:
+  Identity:
+    type: object
+    additionalProperties: false
+    required: [id, account]
+    properties:
+      id: { type: string, description: 跨项目稳定用户标识 }
+      account: { type: string, description: 实际登录账号，作为字符串原样处理 }

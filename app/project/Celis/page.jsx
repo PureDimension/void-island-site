@@ -1,8 +1,5 @@
-import MainProjectPage from "./MainProjectPage";
-import { getProjectByID } from "@/lib/projects";
+import CelisPage from "@/client/project/Celis/CelisPage";
 
-export default async function ProjectPage() {
-  const projects = getProjectByID("Celis");
-
-  return <MainProjectPage projects={projects} />;
+export default function Page() {
+  return <CelisPage />;
 }

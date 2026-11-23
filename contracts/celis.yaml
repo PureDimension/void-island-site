@@ -1,0 +1,41 @@
+paths:
+  getCelisOverview:
+    get:
+      operationId: getCelisOverview
+      description: 读取 project/Celis/description.md 中的星伞计划介绍。
+      responses:
+        "200":
+          description: 项目介绍
+          content:
+            application/json:
+              schema:
+                $ref: "#/schemas/CelisOverview"
+        "404":
+          description: 介绍尚未发布
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/schemas/Error
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/schemas/Error
+schemas:
+  CelisOverview:
+    type: object
+    additionalProperties: false
+    required:
+      - title
+      - content
+      - format
+    properties:
+      title:
+        type: string
+      content:
+        type: string
+      format:
+        type: string
+        enum:
+          - markdown

@@ -116,3 +116,13 @@ body {
   color: inherit !important;
   text-decoration: none !important;
 }
+/* Shared route snapshots cross-fade after the destination or its loader is ready. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 0s; }
+}
