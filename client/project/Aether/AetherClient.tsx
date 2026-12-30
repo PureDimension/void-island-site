@@ -393,7 +393,12 @@ export default function AetherClient() {
           
           {/* 标题：mb 从 4 降到 2，缩小垂直占用 */}
           <h2 className={`text-5xl md:text-7xl font-black mb-2 uppercase tracking-tighter opacity-10 transition-colors shrink-0 ${isDarkMode ? 'text-white' : 'text-blue-900'}`}>
-            虹月台站台列表
+            <span className="sr-only">虹月台站台列表</span>
+            <span
+              aria-hidden="true"
+              className="block h-[1.1em] w-[6.75em] bg-current"
+              style={{ mask: 'url("/aether/lobby-title.svg") left center / contain no-repeat' }}
+            />
           </h2>
           
           {/* 房间网格布局容器 */}

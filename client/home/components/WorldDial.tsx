@@ -10,7 +10,6 @@ type SectionSummary = components["schemas"]["SectionSummary"];
 
 const CX = 220;
 const CY = 220;
-const R_IN = 0;
 const R_OUT = 176;
 const R_RAIL = 198;
 
@@ -63,186 +62,45 @@ function polar(deg: number, r: number): [number, number] {
   return [CX + r * Math.cos(rad), CY + r * Math.sin(rad)];
 }
 
-function pt(deg: number, r: number): string {
-  const [x, y] = polar(deg, r);
-  return `${x.toFixed(2)},${y.toFixed(2)}`;
+function wedgePath(a0: number, a1: number): string {
+  const [x1, y1] = polar(a0, R_OUT);
+  const [x2, y2] = polar(a1, R_OUT);
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${R_OUT} ${R_OUT} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${CX} ${CY} Z`;
 }
 
-/** 生成零缝隙连续 60° 扇形路径 */
-function wedgePath(a0: number, a1: number, rIn = R_IN, rOut = R_OUT): string {
-  const [x1, y1] = polar(a0, rOut);
-  const [x2, y2] = polar(a1, rOut);
-  if (rIn <= 0) {
-    return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rOut} ${rOut} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${CX} ${CY} Z`;
-  }
-  const [x3, y3] = polar(a1, rIn);
-  const [x4, y4] = polar(a0, rIn);
-  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rOut} ${rOut} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${x3.toFixed(2)} ${y3.toFixed(2)} A ${rIn} ${rIn} 0 0 0 ${x4.toFixed(2)} ${y4.toFixed(2)} Z`;
-}
-
-/** 为五个非实景扇区绘制多层次程序化世界观场景底纹 */
-function SectorSceneBackdrop({ title, centerDeg, tone }: { title: string; centerDeg: number; tone: string }) {
-  if (title === "fog-radio") {
-    return (
-      <g pointerEvents="none">
-        <polygon points={`${pt(centerDeg - 2, 168)} ${pt(centerDeg - 26, 42)} ${pt(centerDeg - 8, 42)}`} fill="#bae6fd" fillOpacity="0.16" />
-        <polygon points={`${pt(centerDeg + 8, 174)} ${pt(centerDeg - 6, 36)} ${pt(centerDeg + 18, 36)}`} fill="#e0f2fe" fillOpacity="0.13" />
-        {[148, 124, 100, 74].map((r, idx) => (
-          <path
-            key={r}
-            d={`M ${pt(centerDeg - 29, r)} A ${r} ${r} 0 0 1 ${pt(centerDeg + 29, r)}`}
-            fill="none"
-            stroke="#e0f2fe"
-            strokeWidth={idx === 1 ? 1.4 : 0.8}
-            strokeOpacity={0.22 - idx * 0.03}
-            strokeDasharray={idx % 2 === 0 ? "5 4" : undefined}
-          />
-        ))}
-        <path
-          d={`M ${pt(centerDeg - 30, 178)} L ${pt(centerDeg - 18, 158)} L ${pt(centerDeg - 10, 162)} L ${pt(centerDeg + 2, 150)} L ${pt(centerDeg + 12, 160)} L ${pt(centerDeg + 30, 178)} Z`}
-          fill="#0f172a"
-          fillOpacity="0.32"
-        />
-      </g>
-    );
-  }
-
-  if (title === "cloud-leaf") {
-    return (
-      <g pointerEvents="none">
-        <path
-          d={`M ${pt(centerDeg - 28, 152)} Q ${pt(centerDeg + 4, 184)} ${pt(centerDeg + 28, 134)} Q ${pt(centerDeg + 2, 152)} ${pt(centerDeg - 28, 152)} Z`}
-          fill="#14532d"
-          fillOpacity="0.45"
-          stroke="#bbf7d0"
-          strokeWidth="0.9"
-          strokeOpacity="0.45"
-        />
-        {[140, 114, 86].map((r, idx) => (
-          <path
-            key={r}
-            d={`M ${pt(centerDeg - 28, r)} Q ${pt(centerDeg, r + 14)} ${pt(centerDeg + 28, r - 6)}`}
-            fill="none"
-            stroke="#dcfce7"
-            strokeWidth="1.1"
-            strokeOpacity={0.28 - idx * 0.06}
-          />
-        ))}
-        {[-16, -6, 6, 15].map((d, idx) => {
-          const [wx, wy] = polar(centerDeg + d, 156 - (idx % 2) * 8);
-          return <circle key={d} cx={wx} cy={wy} r={idx % 2 === 0 ? 1.8 : 1.3} fill="#fde68a" fillOpacity="0.88" />;
-        })}
-      </g>
-    );
-  }
-
-  if (title === "white-hall") {
-    return (
-      <g pointerEvents="none">
-        <polygon points="154,226 196,226 178,402 128,402" fill="#ffffff" fillOpacity="0.24" />
-        <polygon points="242,226 278,226 308,402 252,402" fill="#e2e8f0" fillOpacity="0.22" />
-        {[-22, -12, 12, 22].map((d, idx) => {
-          const [x1, y1] = polar(centerDeg + d, 68);
-          const [x2, y2] = polar(centerDeg + d, 174);
-          return (
-            <line
-              key={d}
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              stroke="#ffffff"
-              strokeWidth={idx === 1 || idx === 2 ? 3.5 : 2}
-              strokeOpacity="0.26"
-            />
-          );
-        })}
-        <path
-          d={`M ${pt(centerDeg - 26, 152)} A 152 152 0 0 1 ${pt(centerDeg + 26, 152)}`}
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth="1"
-          strokeOpacity="0.35"
-          strokeDasharray="6 4"
-        />
-      </g>
-    );
-  }
-
-  if (title === "ark") {
-    return (
-      <g pointerEvents="none">
-        {[148, 122, 96].map((r, idx) => (
-          <path
-            key={r}
-            d={`M ${pt(centerDeg - 28, r + 8)} Q ${pt(centerDeg, r - 12)} ${pt(centerDeg + 28, r + 4)}`}
-            fill="none"
-            stroke={idx % 2 === 0 ? "#38bdf8" : "#fb923c"}
-            strokeWidth={1.6 - idx * 0.25}
-            strokeOpacity="0.34"
-            strokeDasharray="10 4"
-          />
-        ))}
-        <line
-          x1={polar(centerDeg - 22, 166)[0]}
-          y1={polar(centerDeg - 22, 166)[1]}
-          x2={polar(centerDeg + 14, 78)[0]}
-          y2={polar(centerDeg + 14, 78)[1]}
-          stroke="#38bdf8"
-          strokeWidth="2.2"
-          strokeOpacity="0.35"
-          strokeLinecap="round"
-        />
-        <line
-          x1={polar(centerDeg - 18, 164)[0]}
-          y1={polar(centerDeg - 18, 164)[1]}
-          x2={polar(centerDeg + 18, 86)[0]}
-          y2={polar(centerDeg + 18, 86)[1]}
-          stroke="#fb923c"
-          strokeWidth="1.6"
-          strokeOpacity="0.38"
-          strokeLinecap="round"
-        />
-      </g>
-    );
-  }
-
-  if (title === "star-dream") {
-    return (
-      <g pointerEvents="none">
-        <path
-          d={`M ${pt(centerDeg - 29, 146)} C ${pt(centerDeg - 8, 118)} ${pt(centerDeg + 12, 162)} ${pt(centerDeg + 29, 130)} L ${pt(centerDeg + 29, 178)} L ${pt(centerDeg - 29, 178)} Z`}
-          fill="#c084fc"
-          fillOpacity="0.22"
-        />
-        {[154, 126, 94].map((r, idx) => (
-          <path
-            key={r}
-            d={`M ${pt(centerDeg - 29, r)} A ${r} ${r} 0 0 1 ${pt(centerDeg + 29, r)}`}
-            fill="none"
-            stroke={tone}
-            strokeWidth="0.9"
-            strokeOpacity={0.3 - idx * 0.05}
-            strokeDasharray="3 4"
-          />
-        ))}
-        <rect
-          x="52"
-          y="74"
-          width="96"
-          height="96"
-          transform={`rotate(-18 ${polar(centerDeg, 122)[0]} ${polar(centerDeg, 122)[1]})`}
-          fill="none"
-          stroke="#f5d0fe"
-          strokeWidth="0.7"
-          strokeOpacity="0.22"
-          strokeDasharray="4 4"
-        />
-      </g>
-    );
-  }
-
-  return null;
+function DialLabel({ src, label, x, y }: { src: string; label: string; x: number; y: number }) {
+  const [loaded, setLoaded] = useState(false);
+  const width = 120;
+  const height = (width * 64) / 260;
+  return (
+    <g aria-hidden="true" pointerEvents="none">
+      <image
+        href={src}
+        x={x - width / 2}
+        y={y - height / 2}
+        width={width}
+        height={height}
+        onLoad={() => setLoaded(true)}
+      />
+      {!loaded && (
+        <text
+          x={x}
+          y={y}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontFamily="serif"
+          fontSize="17"
+          fontWeight="700"
+          fill="white"
+          stroke="#141c2c"
+          strokeWidth="2"
+          paintOrder="stroke"
+        >
+          {label}
+        </text>
+      )}
+    </g>
+  );
 }
 
 /** 扇区内侧紧凑世界观意象徽章 */
@@ -318,8 +176,6 @@ export default function WorldDial({
       bgDark: preset?.bgDark ?? sec.themeColors?.altDark ?? "#334155",
       bgLit: preset?.bgLit ?? sec.themeColors?.card ?? "#64748b",
       motif: preset?.motif ?? "island",
-      textContrast: preset?.textContrast ?? "light",
-      image: preset?.image,
     };
   });
 
@@ -333,12 +189,13 @@ export default function WorldDial({
         height: isMobile ? "min(90vw, 340px)" : "clamp(320px, 53vh, 445px)",
       }}
     >
-      {/* 静态底层柔光圆晕，代替昂贵的 SVG 容器 drop-shadow 实时滤镜 */}
+      {/* 全圆插画在扇区色层下方连续显示 */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute rounded-full"
         style={{
           inset: "10%",
+          background: '#283e57 url("/home/dial/island-world.webp") center / cover no-repeat',
           boxShadow: "0 18px 44px rgba(0, 0, 0, 0.44)",
         }}
       />
@@ -426,18 +283,15 @@ export default function WorldDial({
           const a1 = item.angle + 30;
           const path = wedgePath(a0, a1);
           const label = filterOn ? item.section.titleOn : item.section.titleOff;
-          const [motifX, motifY] = polar(item.angle, R_OUT * 0.40);
-          const [textX, textY] = polar(item.angle, item.image ? R_OUT * 0.78 : R_OUT * 0.73);
+          const [motifX, motifY] = polar(item.angle, R_OUT * 0.42);
+          const [textX, textY] = polar(item.angle, R_OUT * 0.75);
           const [dotX, dotY] = polar(item.angle, R_RAIL);
-          const labelWidth = item.image ? 122 : 120;
-          const labelHeight = (labelWidth * 64) / 260;
           const labelSrc = `/home/labels/${item.section.title}-${filterOn ? "on" : "off"}.svg`;
           const particles = SECTOR_PARTICLES[item.section.title] || [];
 
           const emphasisClass = hoveredIdx === null ? "" : hoveredIdx === i ? styles.lit : styles.dim;
           const sectorStyle = {
             "--sector-offset": (item.angle % 360) / 360 - 1,
-            "--glow-max": item.image ? "0.14" : "0.22",
           } as CSSProperties;
 
           return (
@@ -453,24 +307,7 @@ export default function WorldDial({
               style={sectorStyle}
             >
               <g clipPath={`url(#dial-clip-${i})`}>
-                <path d={path} fill={`url(#dial-grad-${i})`} />
-
-                {item.image ? (
-                  <image
-                    href={item.image.src}
-                    x={item.image.x - 6}
-                    y={item.image.y}
-                    width={item.image.width}
-                    height={item.image.height}
-                    preserveAspectRatio="xMidYMid slice"
-                    style={{
-                      opacity: filterOn ? 0.82 : 0.98,
-                      transition: "opacity 300ms ease",
-                    }}
-                  />
-                ) : (
-                  <SectorSceneBackdrop title={item.section.title} centerDeg={item.angle} tone={item.tone} />
-                )}
+                <path d={path} fill={`url(#dial-grad-${i})`} fillOpacity={filterOn ? 0.36 : 0.23} />
 
                 {/* 各扇区专属轻量化 SVG+CSS 粒子 */}
                 <g pointerEvents="none">
@@ -558,20 +395,10 @@ export default function WorldDial({
                 className={`${styles.sweep} ${styles.fg}`}
                 style={{ transformOrigin: `${CX}px ${CY}px` }}
               >
-                {!item.image && (
-                  <g transform={`translate(${motifX.toFixed(1)}, ${motifY.toFixed(1)}) scale(0.62)`}>
-                    <SectorMotifGraphic motif={item.motif} tone={item.tone} x={0} y={0} />
-                  </g>
-                )}
-
-                <image
-                  href={labelSrc}
-                  x={textX - labelWidth / 2}
-                  y={textY - labelHeight / 2}
-                  width={labelWidth}
-                  height={labelHeight}
-                  preserveAspectRatio="xMidYMid meet"
-                />
+                <g transform={`translate(${motifX.toFixed(1)}, ${motifY.toFixed(1)}) scale(0.62)`}>
+                  <SectorMotifGraphic motif={item.motif} tone={item.tone} x={0} y={0} />
+                </g>
+                <DialLabel key={labelSrc} src={labelSrc} label={label} x={textX} y={textY} />
               </g>
 
               {/* 外环同位宝石座、静态柔光晕（无 drop-shadow）与色点 */}

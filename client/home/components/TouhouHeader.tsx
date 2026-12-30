@@ -45,14 +45,16 @@ export default function TouhouHeader() {
       </div>
 
       {/* 主标题：始终显示「空岛档案馆」 */}
-      <h1
-        className="mt-1 text-2xl sm:text-[28px] font-bold tracking-[0.26em] text-white"
-        style={{
-          fontFamily: "'OPPOSANS', sans-serif",
-          textShadow: "0 2px 10px rgba(0, 0, 0, 0.72), 0 0 18px rgba(255, 255, 255, 0.25)",
-        }}
-      >
-        空岛档案馆
+      <h1 className="mt-1 text-2xl sm:text-[28px]">
+        <span className="sr-only">空岛档案馆</span>
+        <span
+          aria-hidden="true"
+          className="block h-[1.2em] w-[6.1em] bg-contain bg-center bg-no-repeat"
+          style={{
+            backgroundImage: 'url("/home/labels/archive-title.svg")',
+            filter: "drop-shadow(0 2px 5px rgba(0,0,0,0.72))",
+          }}
+        />
       </h1>
 
       {/* 下层花点装饰细线 */}

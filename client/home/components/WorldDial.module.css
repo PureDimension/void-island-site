@@ -24,7 +24,7 @@
 @keyframes sectorGlow {
   0%,
   100% {
-    opacity: var(--glow-max, 0.18);
+    opacity: 0.18;
   }
   8.333%,
   91.667% {
@@ -110,7 +110,7 @@
 }
 
 .lit .glow {
-  opacity: var(--glow-max, 0.18) !important;
+  opacity: 0.18 !important;
 }
 
 .lit .dotHalo {

@@ -155,7 +155,9 @@ export function TransitionLink({ onClick, href, scroll, replace, ...props }: Rea
     onClick?.(event);
     if (!context || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
         event.shiftKey || event.altKey || props.download || (props.target && props.target !== "_self") || replace) return;
-    const url = new URL(event.currentTarget.href);
+    const target = event.currentTarget.getAttribute("href");
+    if (!target) return;
+    const url = new URL(target, document.baseURI);
     if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
     event.preventDefault();
     context.navigate(url.pathname + url.search + url.hash, { scroll });

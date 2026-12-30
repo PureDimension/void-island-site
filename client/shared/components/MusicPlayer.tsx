@@ -399,7 +399,7 @@ function MusicPlayer() {
 				onTimeUpdate={onTimeUpdate}
 				onLoadedMetadata={onLoadedMetadata}
 				onEnded={onEnded}
-				preload="auto"
+				preload="none"
 			/>
 		</div>
 	);
