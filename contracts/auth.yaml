@@ -1,5 +1,11 @@
 paths:
   session:
+    parameters:
+      - in: path
+        name: project
+        required: true
+        schema: { type: string, enum: [lepidEye, aether] }
+        description: 当前登录的项目，各自校验账号并维护独立 Cookie。
     post:
       operationId: login
       description: 用账号和密码建立当前浏览器会话。账号是字符串，永久账号沿用已有格式。
@@ -34,10 +40,18 @@ paths:
         "401":
           description: 账号凭据无效或账号不可用
           content: { application/json: { schema: { $ref: "./common.yaml#/schemas/Error" } } }
+        "403":
+          description: 请求来源无效
+          content: { application/json: { schema: { $ref: "./common.yaml#/schemas/Error" } } }
         "429":
           description: 尝试过于频繁
           content: { application/json: { schema: { $ref: "./common.yaml#/schemas/Error" } } }
     get:
+      parameters:
+        - in: header
+          name: X-Sync-Expiry
+          description: 传 1 将服务端现有截止时间写回 Cookie。读取本身不会延长会话。
+          schema: { type: string, enum: ["1"] }
       operationId: getCurrentSession
       description: 读取当前浏览器 Cookie 对应的身份。只读，不续期。响应禁止缓存。
       responses:
@@ -60,11 +74,15 @@ paths:
       responses:
         "204":
           description: 已退出，无响应体
+        "403":
+          description: 请求来源无效
+          content: { application/json: { schema: { $ref: "./common.yaml#/schemas/Error" } } }
 schemas:
   Identity:
     type: object
     additionalProperties: false
-    required: [id, account]
+    required: [id, account, expiresAt]
     properties:
-      id: { type: string, description: 跨项目稳定用户标识 }
+      id: { type: string, description: 当前项目账号的稳定标识 }
       account: { type: string, description: 实际登录账号，作为字符串原样处理 }
+      expiresAt: { type: [string, "null"], format: date-time, description: 账号截止时间，长期账号为空 }

@@ -5,12 +5,13 @@ const path = require('node:path');
 const os = require('node:os');
 const YAML = require('yaml');
 const Ajv = require('ajv/dist/2020');
-const { createRepository } = require('../server/blog/repository');
-const { createBlogService, blogService } = require('../server/blog/service');
-const { getHome } = require('../server/home/service');
-const { parsePostQuery } = require('../server/http/validation');
-const { respond, ApiError } = require('../server/http/errors');
+const { createRepository } = require('../.server-build/server/blog/repository');
+const { createBlogService, blogService } = require('../.server-build/server/blog/service');
+const { getHome } = require('../.server-build/server/home/service');
+const { parsePostQuery } = require('../.server-build/server/blog/postQuery');
+const { respond, ApiError } = require('../.server-build/server/http/errors');
 const site = require('../config/site.json');
+const friendLinks = require('../config/friend-links.json');
 
 async function contractValidator() {
   const ajv = new Ajv({ strict: false, formats: { 'date-time': /^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/ } });
@@ -87,6 +88,7 @@ test('real content responses match the OpenAPI schemas, including encrypted deta
   validate('Home', home);
   assert.ok(home.recentPosts.length <= 5);
   assert.deepEqual(home.selfIntroduce.documents, site.selfIntroduce.documents);
+  assert.deepEqual(home.selfIntroduce.friendLinks.items, friendLinks);
   for (const section of await blogService.sections()) {
     validate('Section', section);
     const first = await blogService.list({ section: section.title });
@@ -99,7 +101,7 @@ test('real content responses match the OpenAPI schemas, including encrypted deta
       page += 1;
     }
   }
-  for (const doc of [...home.selfIntroduce.documents, home.selfIntroduce.friendLinks]) {
+  for (const doc of home.selfIntroduce.documents) {
     validate('PostDetail', await blogService.detail(home.selfIntroduce.documentSection, doc.slug));
   }
   const response = await respond(() => { throw new ApiError(404, 'POST_NOT_FOUND', '文章不存在。'); });
@@ -112,20 +114,20 @@ test('frontend business data crosses HTTP rather than importing backend files', 
     for (const item of await fs.readdir(directory, { withFileTypes: true })) {
       const file = path.join(directory, item.name);
       if (item.isDirectory()) await walk(file);
-      else if (/\.(js|jsx)$/.test(file)) {
+      else if (/\.(ts|tsx)$/.test(file)) {
         const source = await fs.readFile(file, 'utf8');
         assert.doesNotMatch(source, /from\s+['"][^'"]*(?:server\/|lib\/posts|commit-log|sections_config|@\/components\/|@\/lib\/theme)/, file);
       }
     }
   }
   await walk(path.join(__dirname, '../client'));
-  for (const file of ['app/page.jsx', 'app/blog/[section]/page.jsx']) {
-    assert.doesNotMatch(await fs.readFile(path.join(__dirname, '..', file), 'utf8'), /server\/|getPosts|bootstrap/);
+  for (const file of ['app/page.tsx', 'app/blog/[section]/page.tsx', 'app/project/LepidEye/page.tsx', 'app/project/Aether/page.tsx']) {
+    assert.doesNotMatch(await fs.readFile(path.join(__dirname, '..', file), 'utf8'), /server\/|getPosts|getProjectByID|bootstrap/);
   }
 });
 
 test('Celis reads only its overview file, exposes contract data and reports missing content', async t => {
-  const { getOverview } = require('../server/project/celis/service');
+  const { getOverview } = require('../.server-build/server/project/celis/service');
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'void-celis-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   await assert.rejects(getOverview(root), error => error.status === 404 && error.code === 'OVERVIEW_NOT_FOUND');
@@ -142,11 +144,25 @@ test('Celis reads only its overview file, exposes contract data and reports miss
 
 test('blog and project wrappers use the same Markdown renderer; Celis route only mounts client UI', async () => {
   for (const name of ['BlogModal', 'ProjectContent']) {
-    const source = await fs.readFile(path.join(__dirname, `../client/shared/components/${name}.jsx`), 'utf8');
+    const source = await fs.readFile(path.join(__dirname, `../client/shared/components/${name}.tsx`), 'utf8');
     assert.match(source, /<MarkdownContent/);
     assert.doesNotMatch(source, /react-markdown|rehype-raw|remark-gfm/);
   }
-  const page = await fs.readFile(path.join(__dirname, '../app/project/Celis/page.jsx'), 'utf8');
+  const page = await fs.readFile(path.join(__dirname, '../app/project/Celis/page.tsx'), 'utf8');
   assert.match(page, /client\/project\/Celis/);
   assert.doesNotMatch(page, /getProjectByID|server\//);
+});
+
+test('Aether resolves only the requested public manual', async t => {
+  const { getManual } = require('../.server-build/server/project/aether/manuals');
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'void-aether-manual-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const folder = path.join(root, 'project/Aether');
+  await fs.mkdir(folder, { recursive: true });
+  await fs.writeFile(path.join(folder, 'userManual.md'), '---\ntitle: 用户手册\n---\n正文');
+  await fs.writeFile(path.join(folder, 'other.md'), '不对外发布');
+  assert.deepEqual(await getManual('user', root), { title: '用户手册', content: '正文', format: 'markdown' });
+  for (const id of ['creator', 'other']) {
+    await assert.rejects(getManual(id, root), error => error.status === 404 && error.code === 'MANUAL_NOT_FOUND');
+  }
 });

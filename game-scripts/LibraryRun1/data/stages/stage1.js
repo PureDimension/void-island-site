@@ -1,5 +1,20 @@
 const { STAGE_1_ID } = require("../flow");
 
+function calculateRating(runtime, state) {
+  const shadow = runtime.findUnit(state.battle, "p-robot");
+  const growth = runtime.findUnit(state.battle, "p-growth-module");
+  const battleModule = runtime.findUnit(state.battle, "p-battle-module");
+  const disguise = runtime.findUnit(state.battle, "p-disguise-module");
+
+  if (shadow?.alive && growth?.alive && (battleModule?.alive || disguise?.alive)) {
+    return "完美";
+  }
+  if (shadow?.alive && (growth?.alive || battleModule?.alive || disguise?.alive)) {
+    return "优秀";
+  }
+  return "普通";
+}
+
 const stage1 = {
   stageId: STAGE_1_ID,
   title: "第一关·IO 区",
@@ -34,6 +49,7 @@ const stage1 = {
       { template: "cipher", id: "e-cipher", slot: 7, side: "enemy", name: "密文" },
     ],
   },
+  calculateRating,
   initialLogText: "第一关开始。",
 };
 

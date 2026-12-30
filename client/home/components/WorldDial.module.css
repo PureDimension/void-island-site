@@ -1,0 +1,199 @@
+/* 纯 CSS 合成器动画（零 JS requestAnimationFrame、零滤镜重绘） */
+
+@keyframes handSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 60° 扇区高亮窗（±30° = 12 秒周期中的 ±8.33%） */
+@keyframes sectorVeil {
+  0%,
+  100% {
+    opacity: 0.02;
+  }
+  8.333%,
+  91.667% {
+    opacity: 0.44;
+  }
+}
+
+@keyframes sectorGlow {
+  0%,
+  100% {
+    opacity: var(--glow-max, 0.18);
+  }
+  8.333%,
+  91.667% {
+    opacity: 0;
+  }
+}
+
+@keyframes sectorDotHalo {
+  0%,
+  100% {
+    opacity: 0.58;
+    transform: scale(1.28);
+  }
+  8.333%,
+  91.667% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes sectorFg {
+  0%,
+  100% {
+    transform: scale(1.03);
+  }
+  8.333%,
+  91.667% {
+    transform: scale(0.985);
+  }
+}
+
+.sweep {
+  --sweep-duration: 12s;
+  animation-duration: var(--sweep-duration);
+  animation-delay: calc(var(--sweep-duration) * var(--sector-offset, 0));
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.paused .sweep {
+  animation-play-state: paused;
+}
+
+.hand {
+  animation-name: handSpin;
+  transition: opacity 200ms ease;
+}
+
+.paused .hand {
+  opacity: 0;
+}
+
+.veil {
+  animation-name: sectorVeil;
+}
+
+.glow {
+  animation-name: sectorGlow;
+}
+
+.dotHalo {
+  animation-name: sectorDotHalo;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.fg {
+  animation-name: sectorFg;
+}
+
+.paused :is(.veil, .glow, .dotHalo, .fg) {
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+/* 覆盖暂停的关键帧值，保留原动画进度供鼠标移出后继续。 */
+.lit .veil,
+.dim :is(.glow, .dotHalo) {
+  opacity: 0 !important;
+}
+
+.dim .veil {
+  opacity: 0.48 !important;
+}
+
+.lit .glow {
+  opacity: var(--glow-max, 0.18) !important;
+}
+
+.lit .dotHalo {
+  opacity: 0.65 !important;
+  transform: scale(1.32) !important;
+}
+
+.dim .dotHalo {
+  transform: scale(0.85) !important;
+}
+
+.lit .fg {
+  transform: scale(1.035) !important;
+}
+
+.dim .fg {
+  transform: scale(0.98) !important;
+}
+
+/* 轻量化粒子缓动：不开启大量 will-change 离屏纹理层 */
+.petalA,
+.petalB,
+.petalC {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.petalA {
+  animation: petalDriftA 11s ease-in-out infinite;
+}
+
+.petalB {
+  animation: petalDriftB 13s ease-in-out infinite;
+}
+
+.petalC {
+  animation: petalDriftC 10s ease-in-out infinite;
+}
+
+@keyframes petalDriftA {
+  0%,
+  100% {
+    transform: translate(0px, 0px) rotate(0deg);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate(7px, 9px) rotate(20deg);
+    opacity: 0.96;
+  }
+}
+
+@keyframes petalDriftB {
+  0%,
+  100% {
+    transform: translate(0px, 0px) rotate(-8deg);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate(-8px, 10px) rotate(16deg);
+    opacity: 0.94;
+  }
+}
+
+@keyframes petalDriftC {
+  0%,
+  100% {
+    transform: translate(0px, 0px) rotate(10deg);
+    opacity: 0.68;
+  }
+  50% {
+    transform: translate(6px, -6px) rotate(-14deg);
+    opacity: 0.96;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep {
+    animation-play-state: paused;
+  }
+
+  .petalA,
+  .petalB,
+  .petalC {
+    animation: none;
+  }
+}

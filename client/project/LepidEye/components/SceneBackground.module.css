@@ -1,54 +1,20 @@
+.background, .background::after {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
 .background {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
+  background: radial-gradient(at 12% 18%, #ffffff10, transparent 30%),
+              linear-gradient(140deg, #09131f, #060b14 32%, #111d31 68%, #04070f);
 }
-
-.day,
-.night {
-  position: absolute;
-  inset: 0;
-  transition: opacity 1.2s ease-in-out, transform 1.2s ease-in-out, filter 1.2s ease-in-out;
-  background-size: 200% 200%;
-  animation: gradientFlow 15s ease infinite;
+.background::after {
+  content: "";
+  opacity: 0;
+  transition: opacity 1.2s;
+  background: radial-gradient(at 14% 18%, #ffffff38, transparent 26%),
+              linear-gradient(140deg, #8093b8, #6d7ea8 26%, #a9b8d6 62%, #d3dced);
 }
-
-.day {
-  background: linear-gradient(140deg, #8093b8 0%, #6d7ea8 26%, #a9b8d6 62%, #d3dced 100%);
-}
-
-.night {
-  background: linear-gradient(140deg, #09131f 0%, #060b14 32%, #111d31 68%, #04070f 100%);
-}
-
-@keyframes gradientFlow {
-  0% {
-    background-position: 10% 10%;
-  }
-
-  50% {
-    background-position: 80% 80%;
-  }
-
-  100% {
-    background-position: 10% 10%;
-  }
-}
-
-.texture {
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.08), transparent 24%),
-    radial-gradient(circle at 82% 22%, rgba(255, 255, 255, 0.04), transparent 28%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 36%);
-  pointer-events: none;
-}
-
-.light .texture {
-  background:
-    radial-gradient(circle at 14% 18%, rgba(255, 255, 255, 0.22), transparent 22%),
-    radial-gradient(circle at 82% 16%, rgba(233, 239, 255, 0.18), transparent 24%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 38%);
+.background[data-day="true"]::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .background::after { transition: none; }
 }

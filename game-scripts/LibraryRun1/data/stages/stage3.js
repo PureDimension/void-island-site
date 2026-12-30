@@ -1,3 +1,6 @@
+const { memoryCrystal, memoryCrystalRules } = require("../../rules/memoryCrystal");
+const { bookRules, stage3InvertUnit, syncStage3StanceSnapshots } = require("../../rules/books");
+const { advancedShadowRules } = require("../../rules/shadow");
 const { STAGE_3_ID } = require("../flow");
 
 function page(speaker, text, options = {}) {
@@ -6,27 +9,6 @@ function page(speaker, text, options = {}) {
     text,
     tone: options.tone || "normal",
   };
-}
-
-function stage3EnemyLogicText(state) {
-  const runtime = state?.battle?.stageRuntime || {};
-  const lines = [
-    "根据当前回合数 TURN 模 5 的结果，取[元素之书，力量之书，灵魂之书，时空之书，炼金术士卡特]对应的单位，对玩家方最右侧发动过攻击的单位发动攻击。",
-    "【正逆位结界】：POWER 为 0-4 时视为【正位】；攻击时发动【正位】效果，之后【真伪逆转】。",
-    "POWER 为 5-9 时视为【逆位】；攻击时发动【逆位】效果，之后【真伪逆转】。",
-    "【真伪逆转】：使自身 POWER 变为 9 - 原本 POWER。",
-  ];
-
-  if (runtime.stage3CooperationEnabled) {
-    lines.push("【协同攻击-<上一个单位>】：仅敌方五个主单位持有；自己攻击时，若上一个单位与自身正逆相反，则攻击后对同一目标追加一次攻击；该追加攻击也可继续连锁。");
-  }
-
-  if (runtime.stage3ForceFirstFailedCoop) {
-    lines.push("【TURN10】：每回合首个失败的协同攻击改为成功触发。");
-    lines.push("【TURN10】：【永恒】增强为敌方单位死亡时立刻复活，且复活回合可以攻击与协同攻击。");
-  }
-
-  return lines;
 }
 
 function rememberBaseDescription(unit) {
@@ -102,7 +84,7 @@ function summonEnemy(runtime, state, template, id, slot) {
 }
 
 function applyStage3Turn1(runtime, state) {
-  runtime.setEnemyLogicText(state, stage3EnemyLogicTextV2(state));
+  runtime.setEnemyLogicText(state, stage3EnemyLogicText(state));
   summonPlayer(runtime, state, "s3-memory-impurity", "s3-memory-impurity-1", 4);
   refreshStage3Descriptions(runtime, state);
 }
@@ -148,156 +130,19 @@ function applyStage3Turn5(runtime, state) {
     });
 
   battle.stageRuntime.stage3CooperationEnabled = true;
-  runtime.stage3InvertUnit(state, runtime.findUnit(battle, "s3-book-element"));
-  runtime.stage3InvertUnit(state, runtime.findUnit(battle, "s3-book-soul"));
+  stage3InvertUnit(runtime, state, runtime.findUnit(battle, "s3-book-element"));
+  stage3InvertUnit(runtime, state, runtime.findUnit(battle, "s3-book-soul"));
   assignStage3Cooperation(runtime, state);
-  runtime.setEnemyLogicText(state, stage3EnemyLogicTextV2(state));
+  runtime.setEnemyLogicText(state, stage3EnemyLogicText(state));
   refreshStage3Descriptions(runtime, state);
 }
 
 function applyStage3Turn10(runtime, state) {
-  runtime.setEnemyLogicText(state, stage3EnemyLogicTextV2(state));
-  refreshStage3Descriptions(runtime, state);
-}
-
-function onStage3TurnStart(runtime, state) {
-  const battle = state?.battle;
-  const carter = runtime.findUnit(battle, "s3-alchemist-carter");
-  if (!battle) {
-    return;
-  }
-
-  battle.enemyUnits.forEach((unit) => {
-    if (unit?.runtimeState?.stage3NoAttackTurn === battle.turn) {
-      delete unit.runtimeState.stage3NoAttackTurn;
-    }
-  });
-
-  if (!carter) {
-    return;
-  }
-
-  if (!carter.alive) {
-    carter.alive = true;
-    carter.destroyedAtTurn = null;
-    carter.buffs = Object.fromEntries(Object.keys(carter.buffs || {}).map((key) => [key, 0]));
-    carter.combat.lastBattleUnitId = null;
-    carter.runtimeState = carter.runtimeState || {};
-    delete carter.runtimeState.stage3NoAttackTurn;
-    runtime.updateUnitPresentation(carter);
-    runtime.addLog(state, "hook", `${carter.name} 在己方回合开始时恢复行动。`, {
-      unitId: carter.id,
-    });
-  }
-
-  refreshStage3Descriptions(runtime, state);
-}
-
-function onStage3EnemyTurnStart(runtime, state) {
-  const battle = state?.battle;
-  const carter = runtime.findUnit(battle, "s3-alchemist-carter");
-  if (!(battle && carter && carter.alive) || carter.power === 10) {
-    return;
-  }
-
-  battle.enemyUnits
-    .filter((unit) => unit.id !== carter.id && !unit.alive)
-    .forEach((unit) => {
-      if (runtime.reviveUnit(state, unit, "stage3-carter-eternity", carter, "enemy")) {
-        if (!battle.stageRuntime?.stage3InstantReviveEnabled) {
-          unit.runtimeState = unit.runtimeState || {};
-          unit.runtimeState.stage3NoAttackTurn = battle.turn;
-        }
-      }
-    });
-
+  runtime.setEnemyLogicText(state, stage3EnemyLogicText(state));
   refreshStage3Descriptions(runtime, state);
 }
 
 function stage3EnemyLogicText(state) {
-  const runtime = state?.battle?.stageRuntime || {};
-  const lines = [
-    "根据当前回合数 TURN 模 5 的结果，取[元素之书，力量之书，灵魂之书，时空之书，炼金术士卡特]对应的单位，对影子发动攻击。",
-    "在每个己方回合开始和敌方回合开始时，根据单位当前 POWER 判定其为正位或逆位。",
-    "【正逆位结界】：POWER 为 0-4 时视为【正位】；POWER 为 5-9 时视为【逆位】；攻击时发动对应效果，之后【真伪逆转】。",
-    "【真伪逆转】：使自身 POWER 变为 9 - 原本 POWER。",
-  ];
-
-  if (runtime.stage3CooperationEnabled) {
-    lines.push("【协同攻击-<上一个单位>】：仅敌方五个主单位持有；自己攻击时，若上一个单位与自身正逆位相反，则攻击后对同一目标追加一次攻击；该追加攻击也可继续连锁。");
-  }
-
-  if (runtime.stage3ForceFirstFailedCoop) {
-    lines.push("【TURN10】：每回合首个失败的协同攻击改为成功触发。");
-    lines.push("【TURN10】：【永恒】增强为敌方单位死亡时立刻复活，且复活回合可以攻击与协同攻击。");
-  }
-
-  return lines;
-}
-
-function onStage3TurnStart(runtime, state) {
-  const battle = state?.battle;
-  const carter = runtime.findUnit(battle, "s3-alchemist-carter");
-  if (!battle) {
-    return;
-  }
-
-  runtime.syncStage3StanceSnapshots(state);
-  battle.enemyUnits.forEach((unit) => {
-    if (unit?.runtimeState?.stage3NoAttackTurn === battle.turn) {
-      delete unit.runtimeState.stage3NoAttackTurn;
-    }
-  });
-
-  if (!carter) {
-    return;
-  }
-
-  if (!carter.alive) {
-    carter.alive = true;
-    carter.destroyedAtTurn = null;
-    carter.buffs = Object.fromEntries(Object.keys(carter.buffs || {}).map((key) => [key, 0]));
-    carter.combat.lastBattleUnitId = null;
-    carter.runtimeState = carter.runtimeState || {};
-    delete carter.runtimeState.stage3NoAttackTurn;
-    runtime.updateUnitPresentation(carter);
-    runtime.addLog(state, "hook", `${carter.name} 在己方回合开始时恢复行动。`, {
-      unitId: carter.id,
-    });
-  }
-
-  refreshStage3Descriptions(runtime, state);
-}
-
-function onStage3EnemyTurnStart(runtime, state) {
-  const battle = state?.battle;
-  const carter = runtime.findUnit(battle, "s3-alchemist-carter");
-  if (!battle) {
-    return;
-  }
-
-  runtime.syncStage3StanceSnapshots(state);
-
-  if (!(carter && carter.alive) || carter.power === 10) {
-    refreshStage3Descriptions(runtime, state);
-    return;
-  }
-
-  battle.enemyUnits
-    .filter((unit) => unit.id !== carter.id && !unit.alive)
-    .forEach((unit) => {
-      if (runtime.reviveUnit(state, unit, "stage3-carter-eternity", carter, "enemy")) {
-        if (!battle.stageRuntime?.stage3InstantReviveEnabled) {
-          unit.runtimeState = unit.runtimeState || {};
-          unit.runtimeState.stage3NoAttackTurn = battle.turn;
-        }
-      }
-    });
-
-  refreshStage3Descriptions(runtime, state);
-}
-
-function stage3EnemyLogicTextV2(state) {
   const runtime = state?.battle?.stageRuntime || {};
   const lines = [
     "根据当前回合数 TURN 模 5 的结果，取[元素之书，力量之书，灵魂之书，时空之书，炼金术士卡特]对应的单位，对影子发动攻击。",
@@ -313,13 +158,13 @@ function stage3EnemyLogicTextV2(state) {
   return lines;
 }
 
-function onStage3TurnStartV2(runtime, state) {
+function onStage3TurnStart(runtime, state) {
   const battle = state?.battle;
   if (!battle) {
     return;
   }
 
-  runtime.syncStage3StanceSnapshots(state);
+  syncStage3StanceSnapshots(runtime, state);
   battle.enemyUnits.forEach((unit) => {
     if (unit?.runtimeState?.stage3NoAttackTurn === battle.turn) {
       delete unit.runtimeState.stage3NoAttackTurn;
@@ -329,7 +174,7 @@ function onStage3TurnStartV2(runtime, state) {
   refreshStage3Descriptions(runtime, state);
 }
 
-function onStage3EnemyTurnStartV2(runtime, state) {
+function onStage3EnemyTurnStart(runtime, state) {
   const battle = state?.battle;
   const carter = runtime.findUnit(battle, "s3-alchemist-carter");
   if (!battle) {
@@ -337,7 +182,7 @@ function onStage3EnemyTurnStartV2(runtime, state) {
   }
 
   battle.stageRuntime.stage3EnemyAttackCountThisTurn = 0;
-  runtime.syncStage3StanceSnapshots(state);
+  syncStage3StanceSnapshots(runtime, state);
 
   if (!(carter && carter.alive) || carter.power === 10) {
     refreshStage3Descriptions(runtime, state);
@@ -359,12 +204,45 @@ function onStage3EnemyTurnStartV2(runtime, state) {
   refreshStage3Descriptions(runtime, state);
 }
 
+function getStage3EndgameThreshold(state) {
+  const thresholds = state?.battle?.stageRuntime?.stage3EndgameThresholds || [];
+  const index = state?.battle?.stageRuntime?.stage3EndgameIndex || 0;
+  return thresholds[index] ?? null;
+}
+
+function isTurnVictory(runtime, state) {
+  const battle = state?.battle;
+  const stageRuntime = battle.stageRuntime || {};
+  const threshold = getStage3EndgameThreshold(state);
+  if (!Number.isFinite(threshold)) {
+    return false;
+  }
+  const carter = runtime.findUnit(battle, "s3-alchemist-carter");
+  if (carter?.alive) {
+    return false;
+  }
+  const attackCount = stageRuntime.stage3EnemyAttackCountThisTurn || 0;
+  if (attackCount < threshold) {
+    return false;
+  }
+
+  stageRuntime.stage3EndgameIndex = (stageRuntime.stage3EndgameIndex || 0) + 1;
+  runtime.addLog(state, "hook", `【终局】达成：本回合敌方连续攻击达到 ${attackCount} 次，卡特被击破一个阶段。`, {
+    unitId: carter?.id || null,
+  });
+
+  return stageRuntime.stage3EndgameIndex >= stageRuntime.stage3EndgameThresholds.length;
+}
+
 module.exports = {
   stageId: STAGE_3_ID,
   title: "第三关·六书回廊",
   objective: "穿过回廊，击破六书系统。",
-  enemyLogicText: stage3EnemyLogicTextV2({ battle: { stageRuntime: {} } }),
+  enemyLogicText: stage3EnemyLogicText({ battle: { stageRuntime: {} } }),
   enemyAi: "stage3-turn-books",
+  isTurnVictory,
+  rules: [bookRules, memoryCrystalRules, advancedShadowRules],
+  choices: [memoryCrystal],
   runtimeState: {
     stage3CooperationEnabled: false,
     stage3SignalBoostTurn: null,
@@ -395,8 +273,8 @@ module.exports = {
     ],
   },
   initialLogText: "第三关开始。核心区的墙体崩塌，四面墙化作四本书，为这出舞台剧拉开帷幕。",
-  onTurnStart: onStage3TurnStartV2,
-  onEnemyTurnStart: onStage3EnemyTurnStartV2,
+  onTurnStart: onStage3TurnStart,
+  onEnemyTurnStart: onStage3EnemyTurnStart,
   battleEvents: [
     {
       key: "stage3-turn1-opening",

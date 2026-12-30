@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "rootDir": ".",
+    "outDir": ".server-build",
+    "allowJs": true,
+    "isolatedModules": false,
+    "incremental": false,
+    "noEmit": false,
+    "noEmitOnError": true
+  },
+  "include": ["server/**/*.ts", "lib/**/*.ts", "game-scripts/**/script.ts", "client/project/LepidEye/model/**/*.ts", "types/**/*.d.ts"],
+  "exclude": ["node_modules", ".server-build"]
+}

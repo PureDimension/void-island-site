@@ -1,0 +1,94 @@
+paths:
+  manual:
+    get:
+      operationId: getAetherManual
+      description: 根据手册类型获取公开的 Markdown 手册。
+      parameters:
+        - in: path
+          name: manual
+          required: true
+          schema:
+            type: string
+            enum: [user, creator]
+      responses:
+        '200':
+          description: 手册正文
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [title, content, format]
+                properties:
+                  title: { type: string }
+                  content: { type: string }
+                  format: { const: markdown }
+        '404':
+          description: 手册暂未发布
+          content:
+            application/json:
+              schema:
+                $ref: './common.yaml#/schemas/Error'
+        '500':
+          description: 服务异常
+          content:
+            application/json:
+              schema:
+                $ref: './common.yaml#/schemas/Error'
+  tickets:
+    post:
+      operationId: issueAetherTicket
+      description: 访客领取九位临时账号，72 小时有效。成功后设置天境登录 Cookie，初始密码只在本次响应显示。
+      responses:
+        '201':
+          description: 车票已签发
+          headers:
+            Set-Cookie: { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [account, password, expiresAt]
+                properties:
+                  account: { type: string, pattern: '^[0-9]{9}$' }
+                  password: { type: string, format: password }
+                  expiresAt: { type: string, format: date-time }
+        '403': { description: 来源无效 }
+        '409': { description: 当前浏览器已登录 }
+        '429': { description: 领取过于频繁 }
+        '503': { description: 签发服务暂时不可用 }
+  permanentTickets:
+    post:
+      operationId: issuePermanentAetherTicket
+      description: 访客使用自选账号和密码即时开通天境永久车票。账号在天境内唯一，九位数字保留给临时车票。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [account, password, nickname]
+              properties:
+                account: { type: string, minLength: 1, maxLength: 150 }
+                nickname: { type: string, minLength: 2, maxLength: 20, description: 天境乘客昵称，在天境内唯一 }
+                password: { type: string, format: password, minLength: 1, writeOnly: true }
+      responses:
+        '201':
+          description: 永久车票已签发并建立天境会话
+          headers:
+            Set-Cookie: { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [account, expiresAt]
+                properties:
+                  account: { type: string }
+                  expiresAt: { type: 'null' }
+        '400': { description: 账号格式、密码或请求参数有误 }
+        '403': { description: 来源无效 }
+        '409': { description: 天境账号或昵称已被占用，或当前浏览器已登录天境 }
+        '429': { description: 领取过于频繁 }
+        '503': { description: 签发服务暂时不可用 }

@@ -11,10 +11,6 @@ const PBKDF2_DIGEST = "sha256";
 const IV_LENGTH = 12;
 const SALT_LENGTH = 16;
 
-function utf8Buffer(value) {
-  return Buffer.from(unescape(encodeURIComponent(value)), "binary");
-}
-
 function printUsage() {
   console.log(
     [
@@ -29,7 +25,7 @@ function printUsage() {
 
 function deriveKey(passphrase, saltBuffer) {
   return crypto.pbkdf2Sync(
-    utf8Buffer(passphrase),
+    passphrase,
     saltBuffer,
     PBKDF2_ITERATIONS,
     PBKDF2_KEYLEN,
@@ -40,11 +36,12 @@ function deriveKey(passphrase, saltBuffer) {
 function buildVerify(passphrase, saltBase64, ivBase64) {
   return crypto
     .createHash("sha256")
-    .update(utf8Buffer(`verify|${saltBase64}|${ivBase64}|${passphrase}`))
+    .update(`verify|${saltBase64}|${ivBase64}|${passphrase}`, "utf8")
     .digest("hex");
 }
 
-function encryptMarkdown(markdownContent, passphrase) {
+function encryptMarkdown(markdownContent, rawPassphrase) {
+  const passphrase = rawPassphrase.normalize("NFC");
   const saltBuffer = crypto.randomBytes(SALT_LENGTH);
   const ivBuffer = crypto.randomBytes(IV_LENGTH);
   const keyBuffer = deriveKey(passphrase, saltBuffer);

@@ -5,7 +5,7 @@
 `app` 保留 Next.js 页面和 HTTP 入口。页面挂载 `client` 中的组件；浏览器打开页面后请求 JSON。
 `client` 通过 `/api/v1` 读取业务数据。`server` 负责内容查询，依赖方向为 HTTP 入口 → Service → Repository。
 `contracts/openapi.yaml` 是接口契约，`client/api/generated/schema.d.ts` 由契约生成。
-现有天境列车、蝶眼和游戏模块保持原业务入口，已迁移业务范围为主页、博客与星伞计划介绍。
+主页、博客、星伞计划介绍和蝶眼已接入独立读取接口。蝶眼的分页、统计和认证边界见[蝶眼代码组织](./lepid-eye-architecture.md)。天境列车和游戏模块沿用各自入口。
 全站共享前端组件统一位于 `client/shared/components`，主题和滤网状态位于 `client/shared/state`；所有使用方引用同一实现。
 
 主页介绍栏区域由组件声明。区域中的文档、社交链接、友情链接入口、强调标记、栏目和项目入口
@@ -46,8 +46,8 @@ npm run build
 | 文件或目录 | 用途与处理 |
 | --- | --- |
 | package.json、package-lock.json | 依赖和命令，保留根目录 |
-| next.config.mjs、postcss.config.mjs、eslint.config.mjs、jsconfig.json | 构建、样式、检查与路径配置，保留根目录 |
-| server.js | 当前 Next.js、Express、Socket.IO 启动装配，保留已有启动命令 |
+| next.config.mjs、postcss.config.mjs、eslint.config.mjs、tsconfig.json、tsconfig.server.json | 构建、样式、检查与路径配置，保留根目录 |
+| server.js | 兼容原有启动命令，加载由 `server/start.ts` 编译出的 Node 入口 |
 | README.md、LICENSE、.gitignore | 工程说明、授权和忽略规则，保留根目录 |
 | .env.local | 本地环境配置，保持忽略，不纳入提交 |
 | deploy.example.sh、local-deploy.sh、webhook-server.py | 部署示例、本地启动和外部 webhook 入口；保留路径，避免改变已有外部启动引用 |
@@ -69,7 +69,7 @@ npm run build
 ## 默认加载效果
 
 `client/shared/components/Loading` 提供六色波浪加载效果，默认全屏，`variant="inline"` 用于分页和弹窗。
-`app/loading.jsx` 为路由级默认 fallback；页面自己的 `loading.jsx` 优先，例如天境列车复用 `AetherLoading`。
+`app/loading.tsx` 为路由级默认 fallback；页面自己的 `loading.tsx` 优先，例如天境列车复用 `AetherLoading`。
 客户端数据请求通过 `LoadStatus` 使用同一默认组件；需要定制时传入 `loadingComponent`。
 路由 loading 边界负责路由等待，客户端请求仍需显式接入加载状态。六色属于加载前可用的视觉 token，不依赖内容 API。
 动画遵循系统减少动态效果设置。
@@ -96,6 +96,8 @@ Markdown 为仓库维护者提供的可信内容；未来接入用户提交内�
 公共布局的 `PageTransition` 持续挂载，站内跨页面链接通过 `TransitionLink` 进入转场。支持 View Transition API 时先捕获旧画面，再执行导航：目标页面在 200ms 内就绪则直接交叉渐变 180ms，超过该时间先渐变到可替换的 Loading，再等待数据。快照等待有上限，持续等待后端时仍能显示加载动画。
 
 容器等待 `PageLoading` 和博客首批列表的加载登记全部释放；请求失败时释放等待并显示页面重试入口。分页、标签筛选和文章弹窗保留局部反馈。快照期间浏览器会暂停动画帧，数据就绪检测通过任务队列完成。
+
+页面通过 `TransitionLink` 指定跳转目标，通过 `usePageLoading(loading)` 登记首屏是否仍在加载，也可以用 `PageLoading` 提供自己的加载组件。转场时长和内部阶段由容器管理。
 
 `PageLoading` 的 children 可替换遮罩内部动画，天境列车沿用 `AetherLoading`；未指定时使用六色 Loading。容器也支持 `loadingComponent` 设置统一默认内容。首次访问直接显示遮罩。浏览器不支持快照 API 时沿用遮罩淡入淡出；减少动态效果设置会省略动画。浏览器前进后退、直接调用 `router.push` 的既有项目流程继续使用原有加载反馈，快照入口目前为公共 `TransitionLink`。
 

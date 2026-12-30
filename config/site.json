@@ -118,7 +118,7 @@
     }
   ],
   "headline": {
-    "description": "空岛当前季度：风针期-虹沫季。今天也是值得期待的一天！"
+    "description": "空岛当前季度：花点期-轻弦季。花点期的世界姑且从首页小更新开始吧！可惜大多数模块并没有用ai跑出令人满意的图，暂且用占位符来替代好了！"
   },
   "selfIntroduce": {
     "description": "这里是涟漪Rippin的空岛世界主站！第一次进站可以看下方的新人必看！本人高浓度ENFP，目标是体验各种各样的事情。欢迎和我交朋友！",
@@ -157,8 +157,7 @@
     "avatarUrl": "/author_icon.jpg",
     "friendLinks": {
       "label": "🌐 友情链接",
-      "slug": "FriendLinks",
-      "contentVariant": "friendLinksScope"
+      "slug": "FriendLinks"
     }
   }
 }

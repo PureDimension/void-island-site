@@ -3,14 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "node server.js",
-    "build": "next build",
+    "dev": "npm run build:server && node server.js",
+    "build": "npm run build:server && next build",
     "start": "NODE_ENV=production node server.js",
     "lint": "eslint",
     "api:generate": "node scripts/generate-api.mjs",
-    "api:check": "node scripts/generate-api.mjs --check && tsc --noEmit --allowJs --checkJs --moduleResolution bundler --module esnext --target es2022 --skipLibCheck client/home/api.js client/blog/api.js client/project/Celis/api.js",
-    "test:content": "node --test tests/content.test.cjs",
-    "preview:frontend": "node scripts/preview-frontend.mjs"
+    "api:check": "node scripts/generate-api.mjs --check && npm run typecheck",
+    "test:content": "npm run build:server && node --test tests/content.test.cjs",
+    "preview:frontend": "node scripts/preview-frontend.mjs",
+    "build:server": "tsc -p tsconfig.server.json",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build:server && node --test tests/*.cjs"
   },
   "dependencies": {
     "@tsparticles/react": "^3.0.0",
@@ -33,6 +36,11 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "ajv": "^8.20.0",
     "eslint": "^9",
     "eslint-config-next": "15.5.3",

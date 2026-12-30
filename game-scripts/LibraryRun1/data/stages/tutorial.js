@@ -1,7 +1,9 @@
+const { tutorialRules } = require("../../rules/tutorial");
 const { TUTORIAL_STAGE_ID } = require("../flow");
 
 const tutorialStage = {
   stageId: TUTORIAL_STAGE_ID,
+  rules: [tutorialRules],
   title: "教程关 蜂巢外围",
   objective: "清除全部工蜂并学会基础操作",
   enemyLogicText: [

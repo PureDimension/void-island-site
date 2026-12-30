@@ -55,3 +55,6 @@ database.db.localbak-*
 
 # Generated article metadata
 /data/
+
+# Compiled Node server and game scripts
+/.server-build/

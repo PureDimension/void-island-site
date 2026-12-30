@@ -1,0 +1,314 @@
+paths:
+  overview:
+    get:
+      operationId: getLepidEyeOverview
+      description: 返回项目介绍和当前会话的展示权限。访客可访问。
+      responses:
+        "200":
+          description: 项目介绍、登录者账号和权限矩阵。
+          content: { application/json: { schema: { $ref: '#/schemas/Overview' } } }
+        default:
+          description: 身份服务或项目介绍不可用。
+          content: { application/json: { schema: { $ref: './common.yaml#/schemas/Error' } } }
+  records:
+    post:
+      operationId: writeLepidEyeRecord
+      description: 仅 creator。新增事务或计划，或者按 ID 编辑、删除已有记录。
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/schemas/RecordWrite' } } }
+      responses:
+        "200":
+          description: 返回受影响的记录。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [entity, id]
+                properties:
+                  entity: &recordEntity { type: string, enum: [event, plan] }
+                  id: &recordId { type: integer, minimum: 1 }
+                  action: { type: string, enum: [update, delete] }
+        default:
+          description: 400 参数无效，401 需要登录，403 来源无效或权限不足，503 身份服务不可用。
+          content: { application/json: { schema: { $ref: './common.yaml#/schemas/Error' } } }
+  timeline:
+    get:
+      operationId: getLepidEyeTimeline
+      description: 北京时间的连续 21 天。省略 start 时以今天为中心，同时返回当前权限可见的大类。
+      parameters:
+        - { in: query, name: start, schema: { type: string, format: date } }
+        - &category { in: query, name: category, schema: { type: string }, description: 显示的大类名，留空表示全部 }
+      responses:
+        "200":
+          description: 每日事务已按重复规则展开，并在午夜拆分。previous 和 next 可直接作为相邻窗口的 start。
+          content: { application/json: { schema: { $ref: "#/schemas/Timeline" } } }
+        default: &error
+          description: 参数无效、身份服务不可用，或业务查询失败。
+          content: { application/json: { schema: { $ref: "./common.yaml#/schemas/Error" } } }
+  plans:
+    get:
+      operationId: listLepidEyePlans
+      description: 按当前状态、开始日期和 ID 排序，每页 20 条。
+      parameters:
+        - *category
+        - { in: query, name: status, explode: true, schema: { type: array, items: { $ref: "#/schemas/Status" }, default: [primary, active] } }
+        - &page { in: query, name: page, schema: { type: integer, minimum: 1, maximum: 10000000, default: 1 } }
+      responses:
+        "200":
+          description: 匹配的计划及其轨道阶段。
+          content: { application/json: { schema: { $ref: "#/schemas/PlanPage" } } }
+        default: *error
+  statistics:
+    get:
+      operationId: getLepidEyeStatistics
+      parameters:
+        - { in: query, name: days, schema: { type: integer, enum: [1, 7, 15, 30], default: 7 } }
+      responses:
+        "200":
+          description: 以服务端北京时间为截止点的滚动周期统计。空白扇区的 color 为 null。
+          content: { application/json: { schema: { $ref: "#/schemas/Statistics" } } }
+        default: *error
+  picker:
+    get:
+      operationId: listLepidEyeEditableRecords
+      description: 仅 creator。筛选条件取交集，每页合计最多 20 条。expand 可重复传入需要展开非活跃计划的大类。
+      parameters:
+        - &entity { in: query, name: entity, required: true, schema: { type: string, enum: [event, plan] } }
+        - *page
+        - { in: query, name: sort, schema: { type: string, enum: [nearest, latest, earliest, name], default: nearest } }
+        - { in: query, name: keyword, explode: true, schema: { type: array, items: { type: string } } }
+        - { in: query, name: major, explode: true, schema: { type: array, items: { type: string } } }
+        - { in: query, name: status, explode: true, schema: { type: array, items: { type: string } } }
+        - { in: query, name: permission, explode: true, schema: { type: array, items: { type: string } } }
+        - { in: query, name: nature, explode: true, schema: { type: array, items: { type: string } } }
+        - { in: query, name: repeat, explode: true, schema: { type: array, items: { type: string } } }
+        - { in: query, name: after, explode: true, schema: { type: array, items: { type: string } } }
+        - { in: query, name: before, explode: true, schema: { type: array, items: { type: string } } }
+        - { in: query, name: expand, explode: true, schema: { type: array, items: { type: string } } }
+      responses:
+        "200":
+          description: 返回可选择的大类、分组总数和本页摘要。
+          content: { application/json: { schema: { $ref: "#/schemas/Picker" } } }
+        default: &editorError
+          description: 401 需要登录，403 需要编辑权限，400 查询无效，404 记录不存在，5xx 服务不可用。
+          content: { application/json: { schema: { $ref: "./common.yaml#/schemas/Error" } } }
+  editor:
+    get:
+      operationId: getLepidEyeEditor
+      description: 仅 creator。新增时省略 id，编辑时返回指定记录和完整计划节点。
+      parameters:
+        - *entity
+        - { in: query, name: id, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: 表单所需的分类、前后 14 天内各事务名称的最新预设，以及当前记录。
+          content: { application/json: { schema: { $ref: "#/schemas/Editor" } } }
+        default: *editorError
+schemas:
+  Overview:
+    type: object
+    required: [description, viewerName, accessLevel, permissionMatrix]
+    properties:
+      description: { type: string, description: Markdown 项目介绍 }
+      viewerName: { type: [string, "null"] }
+      accessLevel: { type: string, enum: [low, medium, high, creator] }
+      permissionMatrix:
+        type: array
+        items:
+          type: object
+          required: [level, access]
+          properties:
+            level: { type: string }
+            access: { type: string }
+            description: { type: string }
+  RecordWrite:
+    oneOf:
+      - type: object
+        required: [entity, action, payload]
+        properties:
+          entity: *recordEntity
+          action: { const: create }
+          payload: { $ref: '#/schemas/RecordPayload' }
+      - type: object
+        required: [entity, action, id, payload]
+        properties:
+          entity: *recordEntity
+          action: { const: update }
+          id: *recordId
+          payload: { $ref: '#/schemas/RecordPayload' }
+      - type: object
+        required: [entity, action, id]
+        properties:
+          entity: *recordEntity
+          action: { const: delete }
+          id: *recordId
+  RecordPayload:
+    type: object
+    description: 新增时填写大类、小类和名称。事务新增还需开始时间、结束时间和性质。计划新增还需开始日期，计划新增和编辑均需提交完整节点列表。
+    properties:
+      major_category: { type: string }
+      minor_category: { type: string }
+      task_name: { type: string }
+      permission_level: { type: integer }
+      color: { type: string }
+      note: { type: string }
+      start_at: { type: string, description: 北京时间 YYYY-MM-DD HH:mm:ss }
+      end_at: { type: string, description: 北京时间 YYYY-MM-DD HH:mm:ss }
+      nature: { type: string }
+      repeat_type: { type: string }
+      repeat_until: { type: [string, "null"], format: date }
+      start_date: { type: string, format: date }
+      expected_due_date: { type: [string, "null"], format: date }
+      nodes:
+        type: array
+        minItems: 1
+        items: { $ref: '#/schemas/PlanNode' }
+  PlanNode:
+    type: object
+    required: [title, node_date, status, progress_value]
+    properties:
+      title: { type: string }
+      node_date: { type: string, format: date }
+      status: { $ref: '#/schemas/Status' }
+      progress_value: { type: number, minimum: 0, maximum: 100 }
+      note: { type: [string, "null"] }
+      sort_order: { type: integer }
+  Status: { type: string, enum: [primary, active, inactive, abandoned, done] }
+  Timeline:
+    type: object
+    required: [days, previous, next]
+    properties:
+      categories: &categories { type: array, items: { type: string } }
+      previous: &date { type: string, format: date }
+      next: *date
+      days:
+        type: array
+        minItems: 21
+        maxItems: 21
+        items:
+          type: object
+          required: [date, tasks]
+          properties:
+            date: *date
+            tasks: { type: array, items: { $ref: "#/schemas/TimelineTask" } }
+  TimelineTask:
+    type: object
+    required: [id, sourceId, startMinuteInDay, endMinuteInDay, nature, color, label, note, majorCategory, minorCategory, originalStart, originalEnd]
+    properties:
+      id: &str { type: string }
+      sourceId: &int { type: integer }
+      startMinuteInDay: *int
+      endMinuteInDay: *int
+      nature: *str
+      color: &nullableStr { type: [string, "null"] }
+      label: *str
+      note: *nullableStr
+      majorCategory: *str
+      minorCategory: *str
+      originalStart: *str
+      originalEnd: *str
+  PlanPage:
+    type: object
+    required: [items, categories, hasMore]
+    properties:
+      categories: *categories
+      hasMore: &bool { type: boolean }
+      items: { type: array, maxItems: 20, items: { $ref: "#/schemas/Plan" } }
+  Plan:
+    type: object
+    required: [id, currentStatus, progress, completedAt, startDate, expectedDueDate, color, displayMajor, displayMinor, displayTaskName, displayNote, segments]
+    properties:
+      id: *int
+      currentStatus: { $ref: "#/schemas/Status" }
+      progress: *int
+      completedAt: *nullableStr
+      startDate: *date
+      expectedDueDate: *nullableStr
+      color: *nullableStr
+      displayMajor: *str
+      displayMinor: *str
+      displayTaskName: *str
+      displayNote: *nullableStr
+      segments:
+        type: array
+        items:
+          type: object
+          required: [start, end, first, status, progress]
+          properties: { start: *date, end: *date, first: *bool, status: { $ref: "#/schemas/Status" }, progress: *int }
+  Statistics:
+    type: object
+    required: [pieSegments, planStats]
+    properties:
+      pieSegments:
+        type: array
+        items:
+          type: object
+          required: [label, value, color]
+          properties: { label: *str, value: *int, color: *nullableStr }
+      planStats:
+        type: object
+        required: [started, completed, remaining]
+        properties: { started: *int, completed: *int, remaining: *int }
+  Picker:
+    type: object
+    required: [groups, majors, hasMore]
+    properties:
+      majors: *categories
+      hasMore: *bool
+      groups:
+        type: array
+        items:
+          type: object
+          required: [label, count, records]
+          properties:
+            label: *str
+            count: *int
+            records: { type: array, items: { $ref: "#/schemas/RecordSummary" } }
+  RecordSummary:
+    type: object
+    required: [id, major_category, minor_category, task_name]
+    properties:
+      id: *int
+      major_category: *str
+      minor_category: *str
+      task_name: *str
+      start_at: *str
+      end_at: *str
+      nature: *str
+      repeat_type: *str
+      start_date: *date
+      current_status: { $ref: "#/schemas/Status" }
+  Editor:
+    type: object
+    required: [record, presets, catalog]
+    properties:
+      record:
+        oneOf:
+          - { type: "null" }
+          - allOf:
+              - { $ref: "#/schemas/RecordSummary" }
+              - type: object
+                properties:
+                  note: *nullableStr
+                  color: *nullableStr
+                  permission_level: *int
+                  repeat_until: *nullableStr
+                  expected_due_date: *nullableStr
+                  completed_at: *nullableStr
+                  current_progress: *int
+                  nodes:
+                    type: array
+                    items: { $ref: '#/schemas/PlanNode' }
+      catalog:
+        type: array
+        items:
+          type: object
+          required: [major_category, minor_category]
+          properties: { major_category: *str, minor_category: *str }
+      presets:
+        type: array
+        items:
+          type: object
+          required: [major_category, minor_category, task_name, nature, repeat_type, repeat_until, permission_level, color, note]
+          properties: { major_category: *str, minor_category: *str, task_name: *str, nature: *str, repeat_type: *str, repeat_until: *nullableStr, permission_level: *int, color: *nullableStr, note: *nullableStr }

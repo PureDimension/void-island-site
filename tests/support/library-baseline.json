@@ -1,0 +1,27 @@
+{
+  "story/normal/17": "e6476422a282472df18ed825076fbea084536edd73a8bbee842f171a22616ffe",
+  "story/normal/83": "a02c157415b02e672a922422c9d408feaf1ef9de6da71b542951dfce0002535b",
+  "story/stage1Battle/17": "81123f1ef6b133990e89b8e25247970752b4628390e2705214bfb8c4d72032fb",
+  "story/stage1Battle/83": "4af820d5dbfdadf41efcfd8aa2ab230cd93340e1f0e7f6784e16645f8ee2e255",
+  "story/stage2Battle/17": "d485307f40fda17d5d1d2829d1519319f4d4f65ef8d1f4ed6f063a3f28f654a8",
+  "story/stage2Battle/83": "e31e7bff9fd5d3faf84165c027b603d69c6629b631e28b0d2504cd9650dbe3b5",
+  "story/stage3Battle/17": "dea2a09b8bf1098f0d23cce07dbba38087c4943d59bee351399cd794fae56aa1",
+  "story/stage3Battle/83": "80e6fde7f0359918e4a93deb15a0e187beb60321449c953b3558db403daeb774",
+  "story/finalStory/17": "803bacfcb40468d1779fefef1334ea94b98a5aec65a751ca5e23d31b292ae728",
+  "story/finalStory/83": "803bacfcb40468d1779fefef1334ea94b98a5aec65a751ca5e23d31b292ae728",
+  "challenge/normal/17": "e80ddfdbae2ce411f10eb3a111cd86a30c7cd781fee19a88dc5177a370ad1813",
+  "challenge/normal/83": "cbe94dcd83f2c52e27784f977709d86295e357423c758a6b494260a8092d97eb",
+  "challenge/stage1Battle/17": "bc99feeef632c6f575c883c92d18a08aa57a3510d1501b184d728eb174c0f5e4",
+  "challenge/stage1Battle/83": "81fcece4754ba1ef1be72c72ed9f44fd638f931ab7b5824bfee3fe4c2d8af126",
+  "challenge/stage2Battle/17": "89bc7b05edab12ca95b7ba59e71008c886aae3ba9f74ed96dd6d4b705ae027c5",
+  "challenge/stage2Battle/83": "f8293299c137d18c2e0a116efed29f0b7748776f4aee0aba8685e9ced131967d",
+  "challenge/stage3Battle/17": "4b2d5e97725d95f2abc0c8b3d5c07d7e1c760677864abc727b6ccdb05840dc46",
+  "challenge/stage3Battle/83": "15763fd763ee63ceca7c0ad08b19b9940822d31932c97f8ab0b1cf4efe88a80d",
+  "challenge/finalStory/17": "9ad2a6ee3242b523f374a8034b7d5eca9dc127a98a56051704dabb22c878adae",
+  "challenge/finalStory/83": "9ad2a6ee3242b523f374a8034b7d5eca9dc127a98a56051704dabb22c878adae",
+  "stress": {
+    "hash": "6ab45547672e552ecd06cc0a4150b3ee89680292c1371b73ca6f812554d1308a",
+    "scenarios": 240,
+    "operations": 15014
+  }
+}
