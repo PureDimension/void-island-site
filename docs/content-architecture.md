@@ -50,7 +50,8 @@ npm run build
 | server.js | 兼容原有启动命令，加载由 `server/start.ts` 编译出的 Node 入口 |
 | README.md、LICENSE、.gitignore | 工程说明、授权和忽略规则，保留根目录 |
 | .env.local | 本地环境配置，保持忽略，不纳入提交 |
-| deploy.example.sh、local-deploy.sh、webhook-server.py | 部署示例、本地启动和外部 webhook 入口；保留路径，避免改变已有外部启动引用 |
+| deploy.example.sh、scripts/deploy-site.sh | 安装前者为服务器部署入口，串行拉取 main 后执行仓库内的部署脚本。认证服务通过检查后，再启动网站并检查两个项目的认证接口。 |
+| local-deploy.sh、webhook-server.py | 本地启动脚本和 GitHub webhook。Webhook 只为 main 的 push 启动部署。 |
 | commit-log-generate.sh | 部署兼容入口，调用 scripts/generate-blog-history.py |
 | update-commit-log.py | 原多步生成脚本，已由单次生成 JSON 的脚本替代 |
 | encrypt-blog.js | 加密工具，移至 scripts/encrypt-blog.js |

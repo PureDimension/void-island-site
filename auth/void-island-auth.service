@@ -1,0 +1,25 @@
+[Unit]
+Description=Void Island account service
+After=network.target
+
+[Service]
+User=void-island-auth
+Group=void-island-auth
+WorkingDirectory=/var/www/void-island-site/auth
+EnvironmentFile=/etc/void-island-auth-shared.env
+EnvironmentFile=/etc/void-island-auth.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+StateDirectory=void-island-auth
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ExecStartPre=/opt/void-island-auth/venv/bin/python manage.py migrate --noinput
+ExecStart=/opt/void-island-auth/venv/bin/gunicorn --bind 127.0.0.1:8011 --workers 1 wsgi:application
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

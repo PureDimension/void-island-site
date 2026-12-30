@@ -30,6 +30,8 @@ Node 与 Django 使用相同的 AUTH_ORIGIN 和 AUTH_INTERNAL_KEY。Node 默认�
 
 部署时只在回环地址提供 WSGI 应用 wsgi:application，通过同源 HTTPS 反向代理开放公共路径，保留原始 Host。管理后台仅向维护者开放，/internal/ 不得转发到公网。生产固定两个独立密钥，设置 HTTPS 的 AUTH_ORIGIN，collectstatic 后由代理提供 /auth-static/。绑定单 worker，登录限流使用进程内缓存（每来源地址每分钟 30 次）；如果代理隐藏了客户端 IP，此限制会成为共享预算，应在可信入口配置按真实客户端的限流。SQLite 文件和备份限服务用户访问。
 
+生产使用 [void-island-auth.service](void-island-auth.service)。以 `void-island-auth` 系统用户运行，Python 虚拟环境在 `/opt/void-island-auth/venv`，其中安装本目录依赖和 Gunicorn。将 `AUTH_ORIGIN`、`AUTH_SERVICE_URL`、`AUTH_INTERNAL_KEY` 写入 `/etc/void-island-auth-shared.env`。将 `AUTH_SECRET` 和 `AUTH_DB=/var/lib/void-island-auth/accounts.sqlite3` 写入 `/etc/void-island-auth.env`。两个文件仅允许 root 读取。启用服务后，网站部署会依次构建应用、重启认证服务并运行数据库迁移、重启网站、检查两个项目的会话接口。
+
 ## 验证
 
 在已设置上述环境变量的终端运行 python manage.py test。测试使用独立测试数据库。

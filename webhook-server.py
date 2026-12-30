@@ -32,6 +32,13 @@ def github_webhook():
         print(f"[INFO] Ignored event type: {event_type}")
         return "Ignored", 200
 
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict) or not isinstance(payload.get("ref"), str):
+        return "Invalid push payload", 400
+    if payload["ref"] != "refs/heads/main" or payload.get("deleted"):
+        print("[INFO] Ignored push outside main or deletion of main.")
+        return "Ignored", 200
+
     try:
         if not os.path.isfile(DEPLOY_SCRIPT):
             print(f"[ERROR] Deploy script not found: {DEPLOY_SCRIPT}")
