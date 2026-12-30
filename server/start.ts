@@ -19,6 +19,27 @@ app.prepare().then(() => {
   const httpServer = createServer(server);
   const io = new Server<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, AetherSocketData>(httpServer);
 
+  const siteOrigin = process.env.AUTH_ORIGIN && new URL(process.env.AUTH_ORIGIN);
+  if (siteOrigin) {
+    const loopbackAliases: Partial<Record<string, string>> = { localhost: "127.0.0.1", "127.0.0.1": "localhost" };
+    const localAlias = loopbackAliases[siteOrigin.hostname];
+    const alias = localAlias
+      ? localAlias + (siteOrigin.port ? `:${siteOrigin.port}` : "")
+      : `www.${siteOrigin.host}`;
+
+    server.use((req, res, next) => {
+      const host = req.get("host")?.toLowerCase();
+      const insecure = host === siteOrigin.host && siteOrigin.protocol === "https:" &&
+        req.get("x-forwarded-proto") === "http";
+      if ((host === alias || insecure) && (req.method === "GET" || req.method === "HEAD") &&
+          req.originalUrl.startsWith("/")) {
+        res.redirect(308, siteOrigin.origin + req.originalUrl);
+        return;
+      }
+      next();
+    });
+  }
+
   initLepidEyeDatabase();
 
   const aether = attachAether(io, { games });
